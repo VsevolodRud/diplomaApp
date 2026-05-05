@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Психологический опросник</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            width: 90%;
+            max-width: 550px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 24px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            color: #718096;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+            margin-bottom: -2px;
+        }
+        
+        .tab:hover:not(.active) {
+            color: #4a5568;
+        }
+        
+        .form-container {
+            display: none;
+        }
+        
+        .form-container.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 500;
+        }
+        
+        .required::after {
+            content: " *";
+            color: #e53e3e;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .gender-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-top: 5px;
+        }
+        
+        .gender-group label {
+            display: inline;
+            margin-left: 5px;
+            font-weight: normal;
+            margin-bottom: 0;
+        }
+        
+        .gender-group input {
+            width: auto;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+        
+        .admin-form {
+            margin-top: 20px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .error {
+            color: #e53e3e;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+            background: #fed7d7;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        .info {
+            text-align: center;
+            margin-top: 20px;
+            color: #718096;
+            font-size: 14px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .info-icon {
+            display: inline-block;
+            margin-right: 5px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .tabs {
+                flex-direction: column;
+                border-bottom: none;
+                gap: 5px;
+            }
+            
+            .tab {
+                border: 1px solid #e2e8f0;
+                border-radius: 5px;
+                text-align: center;
+            }
+            
+            .tab.active {
+                border-color: #667eea;
+                background: #f7fafc;
+            }
+            
+            .gender-group {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Психологический опросник</h1>
+        <div class="subtitle">Исследование психологического состояния</div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('participant')">📝 Я опрашиваемый</button>
+            <button class="tab" onclick="switchTab('admin')">🔐 Я администратор</button>
+        </div>
+        
+        <!-- Форма для опрашиваемого -->
+        <div id="participantForm" class="form-container active">
+            <form action="{{ url_for('start_questionnaire') }}" method="POST">
+                <div class="form-group">
+                    <label class="required">Фамилия</label>
+                    <input type="text" name="last_name" required 
+                           placeholder="Введите вашу фамилию"
+                           value="{{ request.form.get('last_name', '') if request.form else '' }}">
+                </div>
+                
+                <div class="form-group">
+                    <label class="required">Имя</label>
+                    <input type="text" name="first_name" required
+                           placeholder="Введите ваше имя"
+                           value="{{ request.form.get('first_name', '') if request.form else '' }}">
+                </div>
+                
+                <div class="form-group">
+                    <label>Отчество</label>
+                    <input type="text" name="middle_name"
+                           placeholder="Введите ваше отчество (если есть)"
+                           value="{{ request.form.get('middle_name', '') if request.form else '' }}">
+                </div>
+                
+                <div class="form-group">
+                    <label class="required">Дата рождения</label>
+                    <input type="date" name="birth_date" required
+                           value="{{ request.form.get('birth_date', '') if request.form else '' }}">
+                </div>
+                
+                <div class="form-group">
+                    <label class="required">Пол</label>
+                    <div class="gender-group">
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="radio" name="gender" value="М" id="male" checked>
+                            Мужской
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="radio" name="gender" value="Ж" id="female">
+                            Женский
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Группа (необязательно)</label>
+                    <input type="text" name="group_name" placeholder="Например: ПС-31, ИС-21"
+                           value="{{ request.form.get('group_name', '') if request.form else '' }}">
+                </div>
+                
+                <div class="form-group">
+                    <label style="color: #667eea; font-size: 13px;">📋 Информация об опросе</label>
+                    <div style="background: #f7fafc; padding: 12px; border-radius: 8px; margin-top: 5px;">
+                        <p style="font-size: 13px; color: #4a5568; margin-bottom: 8px;">
+                            <span class="info-icon">✅</span> <strong>Формат ответов:</strong> Да / Нет
+                        </p>
+                        <p style="font-size: 13px; color: #4a5568; margin-bottom: 0;">
+                            <span class="info-icon">🔒</span> <strong>Конфиденциальность:</strong> Все данные защищены
+                        </p>
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn">Пройти опрос →</button>
+            </form>
+        </div>
+        
+        <!-- Форма для администратора -->
+        <div id="adminForm" class="form-container">
+            <form action="{{ url_for('login') }}" method="POST">
+                <div class="form-group">
+                    <label>Логин</label>
+                    <input type="text" name="login" required placeholder="Введите логин">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" name="pass" required placeholder="Введите пароль">
+                </div>
+                <button type="submit" class="submit-btn">Войти в панель администратора</button>
+            </form>
+            {% if error %}
+            <div class="error">{{ error }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="info">
+            <p>💡 Все данные конфиденциальны и используются только в исследовательских целях</p>
+        </div>
+    </div>
+    
+    <script>
+        function switchTab(tab) {
+            // Скрываем обе формы
+            document.getElementById('participantForm').classList.remove('active');
+            document.getElementById('adminForm').classList.remove('active');
+            
+            // Показываем выбранную форму
+            if (tab === 'participant') {
+                document.getElementById('participantForm').classList.add('active');
+            } else {
+                document.getElementById('adminForm').classList.add('active');
+            }
+            
+            // Обновляем активную вкладку
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        // Если есть ошибка входа, показываем форму администратора
+        `{% if error %}`
+            switchTab('admin');
+        `{% endif %}`
+        
+        // Валидация формы перед отправкой
+        document.querySelector('#participantForm form').addEventListener('submit', function(e) {
+            const lastName = document.querySelector('input[name="last_name"]').value.trim();
+            const firstName = document.querySelector('input[name="first_name"]').value.trim();
+            const birthDate = document.querySelector('input[name="birth_date"]').value;
+            const gender = document.querySelector('input[name="gender"]:checked');
+            
+            if (!lastName) {
+                e.preventDefault();
+                alert('Пожалуйста, введите фамилию');
+                return false;
+            }
+            
+            if (!firstName) {
+                e.preventDefault();
+                alert('Пожалуйста, введите имя');
+                return false;
+            }
+            
+            if (!birthDate) {
+                e.preventDefault();
+                alert('Пожалуйста, выберите дату рождения');
+                return false;
+            }
+            
+            if (!gender) {
+                e.preventDefault();
+                alert('Пожалуйста, выберите пол');
+                return false;
+            }
+            
+            return true;
+        });
+    </script>
+</body>
+</html>

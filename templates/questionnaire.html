@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Прохождение опроса</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f7fafc;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .info-section {
+            padding: 20px 30px;
+            background: #f7fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .user-info {
+            background: #e6f7ff;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #0050b3;
+        }
+        
+        .questions-section {
+            padding: 30px;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .question-text {
+            font-weight: 500;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .options {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .option input {
+            cursor: pointer;
+        }
+        
+        .option label {
+            cursor: pointer;
+            color: #4a5568;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .nav-btn {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .nav-btn:not(:disabled):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .submit-btn {
+            flex: 1;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+        
+        .progress {
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #edf2f7;
+            border-radius: 5px;
+            text-align: center;
+            color: #4a5568;
+        }
+        
+        .progress-bar {
+            margin-top: 10px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 8px;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .success {
+            background: #c6f6d5;
+            color: #22543d;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .page-info {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #4a5568;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 600px) {
+            .options {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .container {
+                margin: 10px;
+            }
+            
+            .navigation {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Психологический опросник</h1>
+            <p>Пожалуйста, ответьте на все вопросы честно</p>
+        </div>
+        
+        <form method="POST" id="surveyForm">
+            <div class="info-section">
+                <div class="user-info">
+                    <strong>👤 Информация о респонденте:</strong><br>
+                    {{ session.get('user_data', {}).get('last_name', '') }} 
+                    {{ session.get('user_data', {}).get('first_name', '') }}
+                    {% if session.get('user_data', {}).get('middle_name') %}
+                        {{ session.get('user_data', {}).get('middle_name') }}
+                    {% endif %}
+                    ({{ session.get('user_data', {}).get('gender', '') }})<br>
+                    📅 Дата рождения: {{ session.get('user_data', {}).get('birth_date', '') }}
+                    {% if session.get('user_data', {}).get('group_name') %}
+                        | 📚 Группа: {{ session.get('user_data', {}).get('group_name') }}
+                    {% endif %}
+                </div>
+                {% if error %}
+                <div class="error">{{ error }}</div>
+                <div style="display: flex; flex-grow: 0; justify-content: center; flex-direction: column; padding: 20px;">
+                    <a href="/" class="nav-btn" style="text-decoration: none; align-self: center;">Вернуться на главную</a>
+                </div>
+                {% endif %}
+            </div>
+            
+            {% if not error %}
+            <div class="questions-section">
+                <div class="progress">
+                    <strong>Прогресс опроса</strong>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <div class="page-info" id="progressInfo">
+                        Страница {{ page }} из {{ total_pages }} | 
+                        Вопросы {{ start_index + 1 }}-{{ end_index }} из {{ total_questions }} |
+                        Всего отвечено: <span id="answeredCount">{{ saved_answers|length }}</span> из {{ total_questions }}
+                    </div>
+                </div>
+                
+                <!-- Скрытые поля для хранения всех ответов -->
+                {% for q_num, answer in saved_answers.items() %}
+                <input type="hidden" name="saved_q{{ q_num }}" value="{{ answer }}" id="saved_q{{ q_num }}">
+                {% endfor %}
+                
+                <!-- Вопросы текущей страницы -->
+                {% for q in current_questions %}
+                {% set q_num = q[0] %}
+                {% set q_text = q[1] %}
+                <div class="question" data-qnum="{{ q_num }}">
+                    <div class="question-text">{{ q_num }}. {{ q_text }}</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q{{ q_num }}" value="+" id="q{{ q_num }}_yes" 
+                                   {% if saved_answers.get(q_num|string) == '+' %}checked{% endif %}>
+                            <label for="q{{ q_num }}_yes">Да</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q{{ q_num }}" value="-" id="q{{ q_num }}_no"
+                                   {% if saved_answers.get(q_num|string) == '-' %}checked{% endif %}>
+                            <label for="q{{ q_num }}_no">Нет</label>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                <div class="navigation">
+                    {% if page > 1 %}
+                    <button type="submit" name="action" value="prev" class="nav-btn">← Назад</button>
+                    {% else %}
+                    <button type="button" class="nav-btn" disabled style="visibility: hidden;">← Назад</button>
+                    {% endif %}
+                    
+                    {% if page < total_pages %}
+                    <button type="submit" name="action" value="next" class="nav-btn" id="nextBtn">Далее →</button>
+                    {% else %}
+                    <button type="submit" name="action" value="submit" class="submit-btn" id="submitBtn">✅ Завершить опрос</button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+    
+    <script>
+        // Глобальные переменные
+        const totalQuestions = parseInt('{{ total_questions }}');
+        
+        // Функция для обновления счетчика отвеченных вопросов
+        function updateAnsweredCount() {
+            const hiddenInputs = document.querySelectorAll('input[type="hidden"][name^="saved_q"]');
+            const answeredCount = hiddenInputs.length;
+            const answeredSpan = document.getElementById('answeredCount');
+            const progressFill = document.getElementById('progressFill');
+            
+            if (answeredSpan) {
+                answeredSpan.textContent = answeredCount;
+            }
+            
+            if (progressFill && totalQuestions > 0) {
+                const percentage = (answeredCount / totalQuestions) * 100;
+                progressFill.style.width = percentage + '%';
+            }
+        }
+        
+        // Функция для проверки ответов на текущей странице
+        function checkCurrentPageAnswers() {
+            const currentQuestions = document.querySelectorAll('.question');
+            let allAnswered = true;
+            let unansweredQuestions = [];
+            
+            currentQuestions.forEach(question => {
+                const radios = question.querySelectorAll('input[type="radio"]');
+                let answered = false;
+                for (let r of radios) {
+                    if (r.checked) {
+                        answered = true;
+                        break;
+                    }
+                }
+                if (!answered) {
+                    allAnswered = false;
+                    const qnum = question.getAttribute('data-qnum');
+                    unansweredQuestions.push(qnum);
+                }
+            });
+            
+            return { allAnswered, unansweredQuestions };
+        }
+        
+        // Функция для сохранения ответов текущей страницы
+        function saveCurrentPageAnswers() {
+            const currentQuestions = document.querySelectorAll('.question');
+            let changed = false;
+            
+            currentQuestions.forEach(question => {
+                const radios = question.querySelectorAll('input[type="radio"]');
+                let selectedValue = null;
+                for (let r of radios) {
+                    if (r.checked) {
+                        selectedValue = r.value;
+                        break;
+                    }
+                }
+                
+                const qnum = question.getAttribute('data-qnum');
+                if (selectedValue) {
+                    // Создаем или обновляем скрытое поле
+                    let hiddenInput = document.getElementById(`saved_q${qnum}`);
+                    if (!hiddenInput) {
+                        hiddenInput = document.createElement('input');
+                        hiddenInput.type = 'hidden';
+                        hiddenInput.name = `saved_q${qnum}`;
+                        hiddenInput.id = `saved_q${qnum}`;
+                        document.getElementById('surveyForm').appendChild(hiddenInput);
+                        changed = true;
+                    }
+                    
+                    if (hiddenInput.value !== selectedValue) {
+                        hiddenInput.value = selectedValue;
+                        changed = true;
+                    }
+                }
+            });
+            
+            if (changed) {
+                updateAnsweredCount();
+            }
+        }
+        
+        // Функция для восстановления ответов из hidden полей
+        function restoreAnswersFromHidden() {
+            const currentQuestions = document.querySelectorAll('.question');
+            
+            currentQuestions.forEach(question => {
+                const qnum = question.getAttribute('data-qnum');
+                const hiddenInput = document.getElementById(`saved_q${qnum}`);
+                
+                if (hiddenInput && hiddenInput.value) {
+                    const radios = question.querySelectorAll('input[type="radio"]');
+                    for (let r of radios) {
+                        if (r.value === hiddenInput.value) {
+                            r.checked = true;
+                            break;
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Функция для проверки всех ответов
+        function checkAllAnswers() {
+            const hiddenInputs = document.querySelectorAll('input[type="hidden"][name^="saved_q"]');
+            return hiddenInputs.length;
+        }
+        
+        // Обработчик отправки формы
+        document.getElementById('surveyForm').addEventListener('submit', function(e) {
+            // Определяем, какая кнопка была нажата
+            let action = null;
+            if (e.submitter) {
+                action = e.submitter.value;
+            }
+            
+            // Сохраняем ответы текущей страницы
+            saveCurrentPageAnswers();
+            
+            // Проверяем для кнопок "Далее" и "Завершить"
+            if (action === 'next' || action === 'submit') {
+                const { allAnswered, unansweredQuestions } = checkCurrentPageAnswers();
+                
+                if (!allAnswered) {
+                    e.preventDefault();
+                    alert(`⚠️ Пожалуйста, ответьте на все вопросы на этой странице!\n\nНе отвечены вопросы: ${unansweredQuestions.join(', ')}`);
+                    return false;
+                }
+            }
+            
+            // Для кнопки "Завершить" показываем подтверждение
+            if (action === 'submit') {
+                const answeredCount = checkAllAnswers();
+                
+                if (answeredCount < totalQuestions) {
+                    e.preventDefault();
+                    alert(`⚠️ Вы ответили только на ${answeredCount} из ${totalQuestions} вопросов.\n\nПожалуйста, вернитесь на предыдущие страницы и ответьте на все вопросы.`);
+                    return false;
+                }
+                
+                const confirmSubmit = confirm('✅ Вы уверены, что хотите завершить опрос?\n\nВы не сможете изменить ответы после отправки.');
+                if (!confirmSubmit) {
+                    e.preventDefault();
+                    return false;
+                }
+            }
+            
+            return true;
+        });
+        
+        // Восстанавливаем ответы при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            restoreAnswersFromHidden();
+            updateAnsweredCount();
+            
+            // Добавляем обработчики для автоматического сохранения при выборе ответа
+            const allRadios = document.querySelectorAll('input[type="radio"]');
+            allRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    saveCurrentPageAnswers();
+                });
+            });
+        });
+        
+        // Дополнительная проверка для кнопки "Далее"
+        const nextBtn = document.getElementById('nextBtn');
+        if (nextBtn) {
+            nextBtn.addEventListener('click', function(e) {
+                const { allAnswered, unansweredQuestions } = checkCurrentPageAnswers();
+                if (!allAnswered) {
+                    e.preventDefault();
+                    alert(`⚠️ Пожалуйста, ответьте на все вопросы на этой странице!\n\nНе отвечены вопросы: ${unansweredQuestions.join(', ')}`);
+                } else {
+                    saveCurrentPageAnswers();
+                }
+            });
+        }
+        
+        // Проверка для кнопки завершения
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn) {
+            submitBtn.addEventListener('click', function(e) {
+                const { allAnswered, unansweredQuestions } = checkCurrentPageAnswers();
+                if (!allAnswered) {
+                    e.preventDefault();
+                    alert(`⚠️ Пожалуйста, ответьте на все вопросы на этой странице!\n\nНе отвечены вопросы: ${unansweredQuestions.join(', ')}`);
+                } else {
+                    saveCurrentPageAnswers();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
